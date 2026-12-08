@@ -1,7 +1,6 @@
 # DocKit ko Play Store par kaise daalein (step by step)
 
-> **Play Console mein upload karne wali file (aapki private key se signed):**
-> https://github.com/crazynova0101-lang/subham-dockit/releases/tag/play-upload → `DocKit-play.aab`
+> **Play Console mein upload karne wali file:** `DocKit-play.aab` (aapki private key se signed – Claude ne chat mein di thi).
 >
 > Har build ki latest files: https://github.com/crazynova0101-lang/subham-dockit/releases/tag/latest
 > * `DocKit.apk` → seedha phone mein install / Samsung Galaxy Store ke liye
@@ -18,7 +17,7 @@
 ## 0. Signing key (sabse zaroori)
 * `dockit-upload.jks` file aur uska password (`dockit-upload-key-info.txt`) **Google Drive + pendrive** dono jagah safe rakho. Kisi ko mat do, GitHub par public mat karo.
 * Har naye update ke liye AAB is key se sign karni hoti hai. Do tareeke:
-  1. **Aasan:** naye Claude session mein `dockit-upload.jks` + password do aur bolo "AAB sign karke play-upload release par daal do" – `tools/sign-aab.sh` yahi karta hai.
+  1. **Aasan:** naye Claude session mein `dockit-upload.jks` + password do aur bolo "latest AAB meri key se sign karke de do" – `tools/sign-aab.sh` yahi karta hai.
   2. **Automatic (optional):** GitHub → repo → **Settings → Secrets and variables → Actions → Secrets** mein yeh 4 secrets daal do, phir har build apne aap sign hoga:
   | Secret | Value |
   |---|---|
