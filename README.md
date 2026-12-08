@@ -1,7 +1,7 @@
 # DocKit 2.0 – PDF Maker · PDF Tools · Scanner · Screen Recorder (Android)
 
 **Download:** [Latest APK](../../releases/download/latest/DocKit.apk) · [AAB for Play Console](../../releases/download/latest/DocKit.aab) (every push to `main` builds new ones).
-**Website / privacy policy:** https://crazynova0101-lang.github.io/subham-dockit/ · **Publishing guide:** [store/PLAY_STORE_GUIDE.md](store/PLAY_STORE_GUIDE.md)
+**Privacy policy:** [PRIVACY.md](PRIVACY.md) · **Publishing guide:** [store/PLAY_STORE_GUIDE.md](store/PLAY_STORE_GUIDE.md)
 
 ## Features
 ### Create

@@ -38,7 +38,7 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBanner\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitial\"")
         buildConfigField("String", "PRO_PRODUCT_ID", "\"dockit_pro\"")
-        buildConfigField("String", "PRIVACY_URL", "\"https://crazynova0101-lang.github.io/subham-dockit/privacy.html\"")
+        buildConfigField("String", "PRIVACY_URL", "\"https://github.com/crazynova0101-lang/subham-dockit/blob/main/PRIVACY.md\"")
     }
 
     // A fixed, publicly known key so every CI build installs as an update over the previous one.

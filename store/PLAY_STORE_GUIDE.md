@@ -1,14 +1,25 @@
 # DocKit ko Play Store par kaise daalein (step by step)
 
-> Har build ke baad latest files yahan milti hain: https://github.com/crazynova0101-lang/subham-dockit/releases/tag/latest
-> * `DocKit.aab` → Google Play Console mein upload karne ke liye
+> **Play Console mein upload karne wali file (aapki private key se signed):**
+> https://github.com/crazynova0101-lang/subham-dockit/releases/tag/play-upload → `DocKit-play.aab`
+>
+> Har build ki latest files: https://github.com/crazynova0101-lang/subham-dockit/releases/tag/latest
 > * `DocKit.apk` → seedha phone mein install / Samsung Galaxy Store ke liye
+> * `DocKit.aab` → GitHub secrets na hon to debug key se signed hoti hai, ise Play par **mat** daalna
+
+## Sirf aap kar sakte ho (aapki pehchaan / paisa / phone chahiye)
+* Play Console account ($25 fees + ID verification)
+* AdMob account (bank + PAN)
+* 12 testers (Gmail IDs) jodna
+* Phone se app ke screenshots lena
 
 ---
 
 ## 0. Signing key (sabse zaroori)
 * `dockit-upload.jks` file aur uska password (`dockit-upload-key-info.txt`) **Google Drive + pendrive** dono jagah safe rakho. Kisi ko mat do, GitHub par public mat karo.
-* Yeh key GitHub → repo → **Settings → Secrets and variables → Actions → Secrets** mein 4 secrets ke roop mein daali jaati hai:
+* Har naye update ke liye AAB is key se sign karni hoti hai. Do tareeke:
+  1. **Aasan:** naye Claude session mein `dockit-upload.jks` + password do aur bolo "AAB sign karke play-upload release par daal do" – `tools/sign-aab.sh` yahi karta hai.
+  2. **Automatic (optional):** GitHub → repo → **Settings → Secrets and variables → Actions → Secrets** mein yeh 4 secrets daal do, phir har build apne aap sign hoga:
   | Secret | Value |
   |---|---|
   | `KEYSTORE_BASE64` | `.jks` file ka base64 text |
@@ -32,8 +43,8 @@
 * Short + full description: `listing-en.md` (aur Hindi translation `listing-hi.md` → *Manage translations → Hindi*).
 * App icon: `graphics/icon-512.png` · Feature graphic: `graphics/feature-graphic-1024x500.png`.
 * **Screenshots** (kam se kam 2, behtar 6–8): phone mein app kholo aur screenshot lo – Home, PDF tools, Scanner, Viewer, Recorder, Settings (dark theme wala bhi).
-* Category: **Productivity** · Contact email: apna email (Play par public dikhta hai) · Website: `https://crazynova0101-lang.github.io/subham-dockit/`
-* Privacy policy URL: `https://crazynova0101-lang.github.io/subham-dockit/privacy.html`
+* Category: **Productivity** · Contact email: apna email (Play par public dikhta hai) · Website: `https://github.com/crazynova0101-lang/subham-dockit`
+* Privacy policy URL: `https://github.com/crazynova0101-lang/subham-dockit/blob/main/PRIVACY.md`
 
 ## 4. App content (Policy section) – kya bharna hai
 | Sawal | Jawab |
