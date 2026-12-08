@@ -96,7 +96,7 @@ object Pro {
         ) { result, purchases ->
             if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
             val owned = purchases.any { BuildConfig.PRO_PRODUCT_ID in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED }
-            setPro(owned)
+            updatePro(owned)
             purchases.forEach(::handle)
         }
     }
@@ -113,7 +113,7 @@ object Pro {
 
     private fun handle(p: Purchase) {
         if (BuildConfig.PRO_PRODUCT_ID !in p.products || p.purchaseState != Purchase.PurchaseState.PURCHASED) return
-        setPro(true)
+        updatePro(true)
         if (!p.isAcknowledged) {
             client?.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { r ->
                 Log.i(TAG, "acknowledge: ${r.responseCode}")
@@ -121,7 +121,7 @@ object Pro {
         }
     }
 
-    private fun setPro(value: Boolean) {
+    private fun updatePro(value: Boolean) {
         isPro = value
         prefs.isPro = value
     }
