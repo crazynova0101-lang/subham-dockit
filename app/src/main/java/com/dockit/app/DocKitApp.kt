@@ -23,6 +23,7 @@ class DocKitApp : Application() {
         WebView.enableSlowWholeDocumentDraw()
         PDFBoxResourceLoader.init(applicationContext)
         UiSettings.load(Prefs(this))
+        com.dockit.app.monetize.Pro.init(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(REC_CHANNEL, getString(R.string.rec_channel), NotificationManager.IMPORTANCE_LOW)

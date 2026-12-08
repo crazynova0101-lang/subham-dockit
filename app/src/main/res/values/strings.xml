@@ -219,4 +219,13 @@
     <string name="watermark_text">Watermark text</string>
     <string name="working">Working…</string>
     <string name="wrong_password">Wrong password</string>
+    <string name="pro_title">DocKit Pro</string>
+    <string name="pro_desc">Remove all ads forever with a one-time purchase. All tools stay free for everyone.</string>
+    <string name="pro_buy">Remove ads · %1$s</string>
+    <string name="pro_active">Pro is active – no ads. Thank you! ❤️</string>
+    <string name="pro_unavailable">Available in the Google Play Store version.</string>
+    <string name="pro_restore">Restore purchase</string>
+    <string name="pro_restoring">Checking purchases…</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="ad_privacy">Ad privacy choices</string>
 </resources>

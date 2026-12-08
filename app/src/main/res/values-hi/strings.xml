@@ -218,4 +218,13 @@
     <string name="watermark_text">वॉटरमार्क टेक्स्ट</string>
     <string name="working">काम चल रहा है…</string>
     <string name="wrong_password">गलत पासवर्ड</string>
+    <string name="pro_title">DocKit Pro</string>
+    <string name="pro_desc">एक बार खरीदें और सारे विज्ञापन हमेशा के लिए हटाएँ। सभी टूल सबके लिए मुफ़्त रहेंगे।</string>
+    <string name="pro_buy">विज्ञापन हटाएँ · %1$s</string>
+    <string name="pro_active">Pro चालू है – कोई विज्ञापन नहीं। धन्यवाद! ❤️</string>
+    <string name="pro_unavailable">Google Play Store वाले वर्ज़न में उपलब्ध है।</string>
+    <string name="pro_restore">खरीदारी वापस लाएँ</string>
+    <string name="pro_restoring">खरीदारी जाँची जा रही है…</string>
+    <string name="privacy_policy">प्राइवेसी पॉलिसी</string>
+    <string name="ad_privacy">विज्ञापन प्राइवेसी विकल्प</string>
 </resources>

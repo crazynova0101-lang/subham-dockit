@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent)
+        com.dockit.app.monetize.Ads.start(this)
         setContent {
             DocKitTheme { Root(incoming.value) { incoming.value = null } }
         }
@@ -167,7 +168,9 @@ private fun App(incoming: Incoming?, onConsumed: () -> Unit, onShowIntro: () -> 
             })
         },
         bottomBar = {
-            if (topLevel != null) NavigationBar {
+            if (topLevel != null) androidx.compose.foundation.layout.Column {
+                com.dockit.app.monetize.BannerAd()
+                NavigationBar {
                 tabs.forEach { tab ->
                     val sel = tab.route == route
                     NavigationBarItem(
@@ -176,6 +179,7 @@ private fun App(incoming: Incoming?, onConsumed: () -> Unit, onShowIntro: () -> 
                         icon = { Icon(if (sel) tab.icon else tab.iconOff, null) },
                         label = { Text(stringResource(tab.label)) },
                     )
+                }
                 }
             }
         },

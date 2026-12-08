@@ -53,6 +53,10 @@ import com.dockit.app.core.Share
 import com.dockit.app.core.ThemeMode
 import com.dockit.app.core.UiSettings
 import com.dockit.app.ui.ChoiceRow
+import com.dockit.app.BuildConfig
+import com.dockit.app.monetize.Ads
+import com.dockit.app.monetize.Pro
+import com.dockit.app.monetize.findActivity
 import android.os.Build
 
 @Composable
@@ -67,6 +71,24 @@ fun SettingsScreen(modifier: Modifier = Modifier, onShowIntro: () -> Unit) {
     val crash = remember { DocKitApp.crashFile(context) }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Section(stringResource(R.string.pro_title)) {
+            if (Pro.isPro) {
+                Text(stringResource(R.string.pro_active), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            } else {
+                Text(stringResource(R.string.pro_desc), style = MaterialTheme.typography.bodyMedium)
+                val price = Pro.price
+                if (Pro.available && price != null) {
+                    Button(onClick = { context.findActivity()?.let { Pro.buy(it) } }) { Text(stringResource(R.string.pro_buy, price)) }
+                } else {
+                    Text(stringResource(R.string.pro_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                }
+            }
+            OutlinedButton(onClick = {
+                Pro.restore()
+                Toast.makeText(context, R.string.pro_restoring, Toast.LENGTH_SHORT).show()
+            }) { Text(stringResource(R.string.pro_restore)) }
+        }
+
         Section(stringResource(R.string.appearance)) {
             ChoiceRow(stringResource(R.string.theme), ThemeMode.entries, UiSettings.themeMode, {
                 stringResource(when (it) { ThemeMode.SYSTEM -> R.string.theme_system; ThemeMode.LIGHT -> R.string.theme_light; ThemeMode.DARK -> R.string.theme_dark })
@@ -128,6 +150,14 @@ fun SettingsScreen(modifier: Modifier = Modifier, onShowIntro: () -> Unit) {
             Text("DocKit $version", style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             OutlinedButton(onClick = onShowIntro) { Text(stringResource(R.string.show_intro)) }
+            OutlinedButton(onClick = {
+                runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(BuildConfig.PRIVACY_URL)))
+                }
+            }) { Text(stringResource(R.string.privacy_policy)) }
+            if (Ads.privacyOptionsRequired && !Pro.isPro) {
+                OutlinedButton(onClick = { context.findActivity()?.let { Ads.showPrivacyOptions(it) } }) { Text(stringResource(R.string.ad_privacy)) }
+            }
             if (crash.exists()) {
                 OutlinedButton(onClick = { Share.send(context, crash) }) { Text(stringResource(R.string.share_crash)) }
             }

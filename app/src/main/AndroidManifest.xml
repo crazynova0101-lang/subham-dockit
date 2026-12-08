@@ -88,6 +88,11 @@
         <!-- Download ML Kit models at install time -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="ocr,barcode_ui" />
+            android:value="ocr,ocr_devanagari,barcode_ui" />
+
+        <!-- AdMob app id (Google test id unless ADMOB_APP_ID is set at build time) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
     </application>
 </manifest>

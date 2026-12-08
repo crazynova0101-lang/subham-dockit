@@ -25,16 +25,53 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon :convert:test
 
-      - name: Build release APK
-        run: ./gradlew --no-daemon :app:assembleRelease
+      # Private upload key for Play Store (GitHub secret KEYSTORE_BASE64). Without it the public debug key is used.
+      - name: Decode signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+            echo "Using private upload key"
+          else
+            echo "::warning::KEYSTORE_BASE64 secret not set - signing with the public debug key"
+          fi
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk DocKit.apk
+      - name: Build release APK + AAB
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID }}
+          APP_ID: ${{ vars.APP_ID }}
+        run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+
+      - name: Collect outputs
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk DocKit.apk
+          cp app/build/outputs/bundle/release/app-release.aab DocKit.aab
+          rm -f app/release.keystore
+          ls -l DocKit.apk DocKit.aab
+
+      - name: Check 16 KB page alignment of native libs
+        continue-on-error: true
+        run: |
+          mkdir -p so && unzip -q -o DocKit.apk 'lib/*' -d so || true
+          bad=0
+          for f in $(find so -name '*.so'); do
+            a=$(readelf -lW "$f" | awk '/LOAD/ {print $NF}' | sort -u | head -1)
+            if [ $((a)) -lt 16384 ]; then echo "::warning::$f LOAD align $a (<16KB)"; bad=1; else echo "ok $f $a"; fi
+          done
+          [ $bad = 0 ] && echo "All native libs are 16 KB aligned"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DocKit-apk
-          path: DocKit.apk
+          name: DocKit-apk-aab
+          path: |
+            DocKit.apk
+            DocKit.aab
           if-no-files-found: error
 
       - name: Move "latest" tag to this commit
@@ -52,8 +89,11 @@ jobs:
           prerelease: true
           body: |
             Latest DocKit APK built from `${{ github.sha }}` (build #${{ github.run_number }}).
-            Download **DocKit.apk** below and install it on your Android phone.
-          files: DocKit.apk
+            * **DocKit.apk** – install directly on your Android phone (also for Samsung Galaxy Store).
+            * **DocKit.aab** – upload this to Google Play Console.
+          files: |
+            DocKit.apk
+            DocKit.aab
 
       - uses: actions/upload-artifact@v4
         if: failure()

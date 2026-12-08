@@ -1,6 +1,7 @@
 # DocKit 2.0 – PDF Maker · PDF Tools · Scanner · Screen Recorder (Android)
 
-**Download:** [Latest APK](../../releases/download/latest/DocKit.apk) (every push to `main` builds a new one).
+**Download:** [Latest APK](../../releases/download/latest/DocKit.apk) · [AAB for Play Console](../../releases/download/latest/DocKit.aab) (every push to `main` builds new ones).
+**Website / privacy policy:** https://crazynova0101-lang.github.io/subham-dockit/ · **Publishing guide:** [store/PLAY_STORE_GUIDE.md](store/PLAY_STORE_GUIDE.md)
 
 ## Features
 ### Create
@@ -19,14 +20,18 @@ Merge · Split / extract pages · Organize (reorder, rotate, delete with thumbna
 * New Material 3 design, light/dark theme, wallpaper colours or 5 accent colours, onboarding, **English / हिंदी** in-app language switch.
 * Output in the app's Files tab and in `Documents/DocKit`, `Pictures/DocKit`, `Movies/DocKit`.
 
+### Monetization
+* Google AdMob: adaptive banner on the main tabs, an interstitial after a finished task (max every 3 min, never the first), UMP consent form for EU/UK. Ad unit ids come from GitHub *Variables* `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_INTERSTITIAL_ID` (Google test ids otherwise).
+* **DocKit Pro** – one-time Google Play purchase `dockit_pro` that removes all ads (Settings → DocKit Pro, with restore).
+
 ## Install / update
 Download `DocKit.apk` from the release above and open it (allow "Install unknown apps").
-APKs are signed with a fixed key in this repo (`app/dockit-debug.keystore`, password `android`), so new builds install **as updates**. That key is public – create your own private key before publishing on Play Store.
+Release builds are signed with the private upload key from the GitHub secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`. Without them CI falls back to the public debug key in this repo (`app/dockit-debug.keystore`), which is **not** for Play Store.
 > Coming from v1.0? Uninstall it once (it used a different key), then install 2.0.
 
 ## Build
 ```bash
-./gradlew :convert:test :app:assembleRelease
+./gradlew :convert:test :app:assembleRelease :app:bundleRelease
 ```
 
 ## Structure
@@ -39,6 +44,9 @@ app/
   viewer/    PDF viewer
   scanner/   Document scanner, OCR, QR scanner
   recorder/  Recorder service, floating controls, Quick Settings tile
+  monetize/  AdMob + consent, Play Billing (Pro)
   files/ settings/ ui/
+docs/      GitHub Pages site + privacy policy
+store/     Play Store listing (en/hi), graphics, publishing guide
 ```
 Requires Android 8.0+. Scanner/QR need Google Play services.

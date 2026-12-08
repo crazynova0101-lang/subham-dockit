@@ -1,5 +1,6 @@
 package com.dockit.app.ui
 
+import com.dockit.app.monetize.findActivity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -58,6 +59,10 @@ fun formatSize(bytes: Long): String = when {
 @androidx.compose.runtime.Composable
 fun ResultCard(file: java.io.File, onOpenPdf: (java.io.File) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(file) {
+        kotlinx.coroutines.delay(700)
+        context.findActivity()?.let { com.dockit.app.monetize.Ads.onTaskFinished(it) }
+    }
     androidx.compose.material3.ElevatedCard(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             FileThumb(file, Modifier.size(48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)))

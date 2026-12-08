@@ -69,6 +69,10 @@ class Prefs(context: Context) {
         get() = plain.getBoolean("dynamic", true)
         set(v) = plain.edit().putBoolean("dynamic", v).apply()
 
+    var isPro: Boolean
+        get() = plain.getBoolean("pro", false)
+        set(v) = plain.edit().putBoolean("pro", v).apply()
+
     var onboarded: Boolean
         get() = plain.getBoolean("onboarded", false)
         set(v) = plain.edit().putBoolean("onboarded", v).apply()
