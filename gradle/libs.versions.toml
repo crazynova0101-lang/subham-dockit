@@ -13,6 +13,9 @@ okhttp = "4.12.0"
 coil = "2.7.0"
 securityCrypto = "1.0.0"
 junit = "4.13.2"
+pdfbox = "2.0.27.0"
+appcompat = "1.7.0"
+codeScanner = "16.1.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -34,6 +37,10 @@ mlkit-text-recognition-devanagari = { module = "com.google.mlkit:text-recognitio
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 junit = { module = "junit:junit", version.ref = "junit" }
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+mlkit-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "codeScanner" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

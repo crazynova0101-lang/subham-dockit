@@ -6,7 +6,7 @@ import android.provider.OpenableColumns
 
 enum class InputKind { IMAGE, TEXT, HTML, DOCX, XLSX, PPTX, PDF, OTHER_OFFICE, UNKNOWN }
 
-data class InputFile(val uri: Uri, val name: String, val size: Long, val kind: InputKind) {
+data class InputFile(val uri: Uri, val name: String, val size: Long, val kind: InputKind, val rotation: Int = 0) {
     /** True when only the online converter can handle this file. */
     val needsOnline get() = kind == InputKind.OTHER_OFFICE || kind == InputKind.UNKNOWN
 

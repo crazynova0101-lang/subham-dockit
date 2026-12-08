@@ -13,6 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.charset.Charset
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 
 /** Converts a list of input files (any supported type) into one PDF. */
 class PdfConverter(
@@ -21,27 +23,29 @@ class PdfConverter(
     private val imageMaxDim: Int = 2200,
     private val cloudKey: String? = null,
 ) {
-    /** [progress] receives the name of the file currently being processed. */
-    suspend fun convert(inputs: List<InputFile>, out: File, progress: (String) -> Unit) {
+    /** [progress] receives the file currently being processed and the overall fraction done. */
+    suspend fun convert(inputs: List<InputFile>, out: File, progress: (String, Float) -> Unit) {
         // A single file converted online: keep CloudConvert's vector PDF as-is.
         if (inputs.size == 1 && useOnline(inputs[0])) {
-            progress(inputs[0].name)
+            progress(inputs[0].name, 0f)
             online(inputs[0], out)
             return
         }
         // A single PDF "converted" to PDF: just copy it.
         if (inputs.size == 1 && inputs[0].kind == InputKind.PDF) {
-            progress(inputs[0].name)
+            progress(inputs[0].name, 0f)
             withContext(Dispatchers.IO) {
                 activity.contentResolver.openInputStream(inputs[0].uri)!!.use { i -> out.outputStream().use { i.copyTo(it) } }
             }
             return
         }
         PdfBuilder(pageSize).use { builder ->
-            for (input in inputs) {
-                progress(input.name)
+            for ((i, input) in inputs.withIndex()) {
+                coroutineContext.ensureActive()
+                progress(input.name, i.toFloat() / inputs.size)
                 addToBuilder(input, builder)
             }
+            progress(inputs.last().name, 1f)
             withContext(Dispatchers.IO) { builder.writeTo(out) }
         }
     }
@@ -72,7 +76,7 @@ class PdfConverter(
         val title = input.name.substringBeforeLast('.')
         when (input.kind) {
             InputKind.IMAGE -> {
-                val bmp = withContext(Dispatchers.IO) { Bitmaps.decode(activity, input.uri, imageMaxDim) }
+                val bmp = withContext(Dispatchers.IO) { Bitmaps.rotate(Bitmaps.decode(activity, input.uri, imageMaxDim), input.rotation) }
                 builder.addImage(bmp)
                 bmp.recycle()
             }

@@ -2,8 +2,12 @@ name: Android build
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,14 +25,35 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon :convert:test
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Build release APK
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk DocKit.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DocKit-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: DocKit-apk
+          path: DocKit.apk
           if-no-files-found: error
+
+      - name: Move "latest" tag to this commit
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git tag -f latest
+          git push -f origin latest
+
+      - name: Publish APK to the "latest" release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: DocKit (latest build)
+          prerelease: true
+          body: |
+            Latest DocKit APK built from `${{ github.sha }}` (build #${{ github.run_number }}).
+            Download **DocKit.apk** below and install it on your Android phone.
+          files: DocKit.apk
 
       - uses: actions/upload-artifact@v4
         if: failure()

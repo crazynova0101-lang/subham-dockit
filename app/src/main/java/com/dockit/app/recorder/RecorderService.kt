@@ -51,6 +51,7 @@ class RecorderService : Service() {
     private var internalRecorder: InternalAudioRecorder? = null
     private var outFile: File? = null
     private var stopping = false
+    private var floating: FloatingControls? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -74,6 +75,9 @@ class RecorderService : Service() {
             shortSide = intent.getIntExtra(EXTRA_SHORT_SIDE, 1080),
             fps = intent.getIntExtra(EXTRA_FPS, 30),
             audio = AudioMode.entries[intent.getIntExtra(EXTRA_AUDIO, AudioMode.NONE.ordinal)],
+            bitrateLevel = intent.getIntExtra(EXTRA_BITRATE, 1),
+            countdown = intent.getBooleanExtra(EXTRA_COUNTDOWN, true),
+            floating = intent.getBooleanExtra(EXTRA_FLOATING, false),
         )
         if (settings.audio != AudioMode.NONE && !hasMic()) settings = settings.copy(audio = AudioMode.NONE)
         if (settings.audio == AudioMode.INTERNAL && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) settings = settings.copy(audio = AudioMode.MIC)
@@ -98,7 +102,7 @@ class RecorderService : Service() {
         }, Handler(Looper.getMainLooper()))
 
         scope.launch {
-            for (s in 3 downTo 1) {
+            if (settings.countdown) for (s in 3 downTo 1) {
                 _state.value = RecState.Countdown(s)
                 updateNotification(getString(R.string.rec_countdown, s), false, false)
                 delay(1000)
@@ -114,7 +118,8 @@ class RecorderService : Service() {
 
     private fun begin(mp: MediaProjection, settings: RecordingSettings) {
         val (w, h, dpi) = captureSize(settings.shortSide)
-        val bitrate = (w.toLong() * h * settings.fps / 7).coerceIn(2_000_000, 16_000_000).toInt()
+        val factor = when (settings.bitrateLevel) { 0 -> 0.08; 2 -> 0.25; else -> 0.14 }
+        val bitrate = (w.toLong() * h * settings.fps * factor).toLong().coerceIn(1_000_000, 24_000_000).toInt()
         val file = OutputStore.newFile(this, OutputStore.Kind.VIDEO, "Screen_${OutputStore.timestamp()}")
         outFile = file
 
@@ -149,6 +154,12 @@ class RecorderService : Service() {
         val canPause = mediaRecorder != null
         _state.value = RecState.Recording(System.currentTimeMillis(), paused = false, canPause = canPause)
         updateNotification(getString(R.string.rec_recording), true, canPause)
+        if (settings.floating && android.provider.Settings.canDrawOverlays(this)) {
+            floating = runCatching {
+                FloatingControls(this, canPause,
+                    onPause = { pause(true) }, onResume = { pause(false) }, onStop = { stopRecording() }).also { it.show() }
+            }.getOrNull()
+        }
     }
 
     /** Screen size scaled so the short side is [shortSide] px; both sides rounded to multiples of 16. */
@@ -177,12 +188,15 @@ class RecorderService : Service() {
         val st = _state.value as? RecState.Recording ?: return
         runCatching { if (paused) r.pause() else r.resume() }
         _state.value = st.copy(paused = paused)
+        floating?.setPaused(paused)
         updateNotification(getString(if (paused) R.string.rec_paused else R.string.rec_recording), true, true, paused)
     }
 
     private fun stopRecording() {
         if (stopping) return
         stopping = true
+        floating?.remove()
+        floating = null
         scope.launch(Dispatchers.Default) {
             var ok = true
             mediaRecorder?.let { r ->
@@ -217,6 +231,7 @@ class RecorderService : Service() {
     }
 
     override fun onDestroy() {
+        floating?.remove()
         if (projection != null) stopRecording()
         scope.cancel()
         super.onDestroy()
@@ -268,6 +283,9 @@ class RecorderService : Service() {
         private const val EXTRA_SHORT_SIDE = "short"
         private const val EXTRA_FPS = "fps"
         private const val EXTRA_AUDIO = "audio"
+        private const val EXTRA_BITRATE = "bitrate"
+        private const val EXTRA_COUNTDOWN = "countdown"
+        private const val EXTRA_FLOATING = "floating"
 
         private val _state = MutableStateFlow<RecState>(RecState.Idle)
         val state: StateFlow<RecState> = _state
@@ -280,6 +298,9 @@ class RecorderService : Service() {
                 .putExtra(EXTRA_SHORT_SIDE, settings.shortSide)
                 .putExtra(EXTRA_FPS, settings.fps)
                 .putExtra(EXTRA_AUDIO, settings.audio.ordinal)
+                .putExtra(EXTRA_BITRATE, settings.bitrateLevel)
+                .putExtra(EXTRA_COUNTDOWN, settings.countdown)
+                .putExtra(EXTRA_FLOATING, settings.floating)
             ContextCompat.startForegroundService(context, i)
         }
 

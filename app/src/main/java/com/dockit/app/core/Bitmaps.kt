@@ -37,4 +37,14 @@ object Bitmaps {
         val s = maxDim.toFloat() / longest
         return Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt(), (bmp.height * s).toInt(), true)
     }
+
+    /** Returns [src] rotated clockwise by [degrees] (multiples of 90); recycles [src] when a copy is made. */
+    fun rotate(src: Bitmap, degrees: Int): Bitmap {
+        val d = ((degrees % 360) + 360) % 360
+        if (d == 0) return src
+        val m = android.graphics.Matrix().apply { postRotate(d.toFloat()) }
+        val out = Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
+        if (out != src) src.recycle()
+        return out
+    }
 }

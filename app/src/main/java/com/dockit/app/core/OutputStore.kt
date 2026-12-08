@@ -17,6 +17,7 @@ object OutputStore {
         PDF("pdf", "pdf", "application/pdf"),
         VIDEO("video", "mp4", "video/mp4"),
         TEXT("text", "txt", "text/plain"),
+        IMAGE("image", "jpg", "image/jpeg"),
     }
 
     fun dir(context: Context, kind: Kind): File =
@@ -42,6 +43,25 @@ object OutputStore {
 
     fun kindOf(file: File): Kind? = Kind.entries.firstOrNull { file.extension.equals(it.ext, true) }
 
+    /** Renames [file] in place, keeping its extension. Returns the new file or null on failure. */
+    fun rename(file: File, newBase: String): File? {
+        val clean = newBase.replace(Regex("[\\\\/:*?\"<>|\\n\\r]"), "_").trim()
+        if (clean.isEmpty()) return null
+        val target = File(file.parentFile, "$clean.${file.extension}")
+        if (target.exists()) return null
+        return if (file.renameTo(target)) target else null
+    }
+
+    fun totalSize(context: Context): Long = list(context).sumOf { it.length() }
+
+    /** Copies a content Uri into the cache so libraries that need a real file can read it. */
+    fun copyToCache(context: Context, uri: android.net.Uri, suffix: String = ".pdf"): File {
+        val f = File.createTempFile("in_", suffix, context.cacheDir)
+        context.contentResolver.openInputStream(uri)?.use { i -> f.outputStream().use { i.copyTo(it) } }
+            ?: throw java.io.IOException("Cannot read file")
+        return f
+    }
+
     /** Copies [file] to Documents/DocKit or Movies/DocKit so it is visible in other apps. Best-effort. */
     fun publish(context: Context, file: File, kind: Kind) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
@@ -49,6 +69,7 @@ object OutputStore {
             val resolver = context.contentResolver
             val (collection, relPath) = when (kind) {
                 Kind.VIDEO -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_MOVIES}/DocKit"
+                Kind.IMAGE -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_PICTURES}/DocKit"
                 else -> MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_DOCUMENTS}/DocKit"
             }
             val values = ContentValues().apply {

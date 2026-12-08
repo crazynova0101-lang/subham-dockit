@@ -44,20 +44,30 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dockit.app.R
+import com.dockit.app.core.Prefs
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.material3.Switch
 import com.dockit.app.core.Share
 import com.dockit.app.ui.BackTopBar
 import com.dockit.app.ui.ChoiceRow
 import kotlinx.coroutines.delay
 
 @Composable
-fun RecorderScreen(onBack: () -> Unit) {
+fun RecorderScreen(autoStart: Boolean = false, onBack: () -> Unit) {
     val context = LocalContext.current
     val state by RecorderService.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
 
-    var shortSide by rememberSaveable { mutableStateOf(1080) }
-    var fps by rememberSaveable { mutableStateOf(30) }
-    var audio by rememberSaveable { mutableStateOf(AudioMode.MIC) }
+    val prefs = remember { Prefs(context) }
+    var shortSide by rememberSaveable { mutableStateOf(prefs.recShortSide) }
+    var fps by rememberSaveable { mutableStateOf(prefs.recFps) }
+    var audio by rememberSaveable { mutableStateOf(AudioMode.entries.getOrElse(prefs.recAudio) { AudioMode.MIC }) }
+    var bitrate by rememberSaveable { mutableStateOf(prefs.recBitrate) }
+    var countdown by rememberSaveable { mutableStateOf(prefs.recCountdown) }
+    var floating by rememberSaveable { mutableStateOf(prefs.recFloating) }
+    fun current() = RecordingSettings(shortSide, fps, audio, bitrate, countdown, floating)
     var pendingSettings by remember { mutableStateOf<RecordingSettings?>(null) }
 
 
@@ -75,7 +85,7 @@ fun RecorderScreen(onBack: () -> Unit) {
     }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        var s = RecordingSettings(shortSide, fps, audio)
+        var s = current()
         if (audio != AudioMode.NONE && granted[Manifest.permission.RECORD_AUDIO] == false) {
             s = s.copy(audio = AudioMode.NONE)
             audio = AudioMode.NONE
@@ -85,13 +95,17 @@ fun RecorderScreen(onBack: () -> Unit) {
 
     fun start() {
         RecorderService.clearResult()
+        prefs.recShortSide = shortSide; prefs.recFps = fps; prefs.recAudio = audio.ordinal
+        prefs.recBitrate = bitrate; prefs.recCountdown = countdown; prefs.recFloating = floating
         val perms = buildList {
             if (audio != AudioMode.NONE) add(Manifest.permission.RECORD_AUDIO)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
         }
-        if (perms.isEmpty()) launchCapture(RecordingSettings(shortSide, fps, audio))
+        if (perms.isEmpty()) launchCapture(current())
         else permLauncher.launch(perms.toTypedArray())
     }
+
+    LaunchedEffect(autoStart) { if (autoStart && state !is RecState.Recording && state !is RecState.Countdown) start() }
 
     LaunchedEffect(state) {
         val s = state
@@ -146,6 +160,24 @@ fun RecorderScreen(onBack: () -> Unit) {
                             AudioMode.INTERNAL -> R.string.audio_internal
                         })
                     }) { audio = it }
+                    ChoiceRow(stringResource(R.string.rec_bitrate), listOf(0, 1, 2), bitrate, {
+                        stringResource(when (it) { 0 -> R.string.quality_low; 2 -> R.string.quality_high; else -> R.string.quality_medium })
+                    }) { bitrate = it }
+                    SwitchRow(stringResource(R.string.rec_countdown_opt), countdown) { countdown = it }
+                    SwitchRow(stringResource(R.string.rec_floating), floating) {
+                        floating = it
+                        if (it && !Settings.canDrawOverlays(context)) {
+                            runCatching {
+                                context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                            }
+                        }
+                    }
+                    if (floating && !Settings.canDrawOverlays(context)) {
+                        Text(stringResource(R.string.rec_floating_perm), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error)
+                    }
+                    Text(stringResource(R.string.rec_tile_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline)
                     if (audio == AudioMode.INTERNAL) {
                         Text(stringResource(R.string.rec_internal_note), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline)
@@ -167,5 +199,13 @@ private fun StatusCard(text: String) {
             Icon(Icons.Default.Videocam, null, tint = MaterialTheme.colorScheme.error)
             Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 12.dp))
         }
+    }
+}
+
+@Composable
+private fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(text, Modifier.weight(1f))
+        Switch(checked, onChange)
     }
 }
